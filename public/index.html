@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CreateFlow · Studio</title>
+    <link rel="stylesheet" href="studio.css" />
+    <script defer src="legacy.js"></script>
+    <script defer src="studio.js?v=3"></script>
+  </head>
+  <body>
+    <aside>
+      <b class="brand"><em>✦</em> CreateFlow</b>
+      <button id="fresh">＋　New chat</button
+      ><button id="gallery">▦　Gallery</button> <small>RECENT CHATS</small>
+      <nav></nav>
+      <span id="storage">Saved in this browser</span>
+    </aside>
+    <main>
+      <header>
+        <button id="menu" aria-label="Toggle navigation">☰</button
+        ><b id="title">Image studio</b
+        ><button id="remove" hidden>Delete chat</button
+        ><select id="provider" aria-label="Generation provider">
+          <option value="generate">fal · Image studio</option>
+          <option value="demo">Browser demo</option>
+        </select>
+      </header>
+      <section id="feed">
+        <article>
+          <div id="welcome">
+            <small>CREATEFLOW　 /　 IMAGE STUDIO</small>
+            <h1>What will you <em>create?</em></h1>
+            <p>
+              Describe a new image or open a sample. Generate sends your text to
+              fal. Samples open locally without using credit.
+            </p>
+            <div id="samples">
+              <button id="car"><span></span>Neon streets　↗</button
+              ><button id="perfume"><span></span>Studio lighting　↗</button
+              ><button id="art"><span></span>Twilight layers　↗</button>
+            </div>
+          </div>
+          <div id="thread"></div>
+        </article>
+      </section>
+      <footer>
+        <div id="notice" role="status"></div>
+        <form>
+          <div id="reference" hidden>
+            <img alt="Local reference" /><button type="button" id="clear">
+              Remove reference
+            </button>
+          </div>
+          <textarea
+            maxlength="1200"
+            rows="2"
+            required
+            aria-label="Prompt"
+            placeholder="Describe your image…"
+          ></textarea>
+          <div id="actions">
+            <select id="gen" aria-label="Image model">
+              <option value="fal-ai/flux/schnell">FLUX Schnell</option>
+              <option value="fal-ai/flux/dev">FLUX Dev</option>
+              <option value="google/nano-banana-2.1">Nano Banana 2.1</option>
+              <option value="openai/gpt-image-2">GPT Image 2</option>
+            </select>
+            <select hidden id="editModel" aria-label="Edit model">
+              <option value="google/nano-banana-2.1/edit">
+                Nano Banana 2.1 Edit
+              </option>
+              <option value="openai/gpt-image-2/edit">GPT Image 2 Edit</option>
+            </select>
+            <label id="attach"
+              >＋ Reference<input
+                type="file"
+                hidden
+                accept="image/png,image/webp,image/jpeg"
+            /></label>
+            <select id="ratio" aria-label="Output aspect ratio" hidden>
+              <option>1:1</option>
+              <option value="16:9">16:9 crop</option>
+              <option value="9:16">9:16 crop</option>
+              <option value="4:5">4:5 crop</option>
+            </select>
+            <select id="shape" aria-label="Preview shape" hidden>
+              <option>Landscape</option>
+              <option>Square</option>
+              <option>Portrait</option>
+            </select>
+            <button id="enhance" type="button">✧ Add detail</button>
+            <label id="follow" hidden
+              ><input type="checkbox" />Edit last image</label
+            >
+            <button id="send">Generate ↑</button>
+          </div>
+        </form>
+        <div id="hint"></div>
+      </footer>
+    </main>
+    <dialog>
+      <button id="close" aria-label="Close preview">✕</button>
+      <div id="large"></div>
+    </dialog>
+  </body>
+</html>
