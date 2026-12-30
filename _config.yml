@@ -1,0 +1,1 @@
+exclude: [public, worker.mjs, test.mjs, wrangler.json, package.json, package-lock.json, SETUP.md]

@@ -1,43 +1,58 @@
-# CreateFlow AI studio
+# CreateFlow AI
 
-Run these commands from the studio directory with Node.js 24. Use your own fal credentials and Cloudflare account. Live requests can incur charges.
+Generate a product photo, edit it with a follow-up instruction, and compare both versions before downloading. Built by **Sidat Abrar Idrish** with JavaScript, Cloudflare Workers and the fal client SDK.
 
-## Local development
+[Try the browser demo](https://sidatabrar01-code.github.io/CreateFlow-AI/) · [Watch the 30-second walkthrough](https://drive.google.com/file/d/1AxVFDTIY7WhEjcshQNV-p23S0I7nArJ8/view?usp=sharing) · [Explore the AI studio source](worker.mjs)
 
-Run `npm ci` and `npm test`. Create a private `.dev.vars` file in this directory with the two names below and replace both placeholders.
+![CreateFlow image studio with a prompt composer, model selection and sample scenes](studio.webp)
 
-```text
-FAL_KEY=<your-own-key>
-REVIEW_PASSWORD=<unique-random-password>
-```
+## One product, two colourways
 
-Choose a unique ASCII password of at least 20 characters. Keep the file out of version control. Run `npx wrangler dev` and open the local URL. Sign in as `reviewer` with the password you chose. Use a private browser window and close it after use.
+I started with a green perfume bottle under golden lighting. For the second version, I asked for sapphire blue glass on dark marble while keeping the shape, label placement and camera angle. The split view makes it easy to spot changes around the cap and label.
 
-## Deploy
+| Generated with FLUX Schnell | Original and edited image |
+| --- | --- |
+| ![Green glass perfume bottle with a gold cap](generated.webp) | ![Comparison slider showing the green and sapphire blue versions](comparison.webp) |
 
-Choose a unique Worker name in wrangler.json for your own deployment. Check your account before publishing. Run each command separately. Enter secret values only at the prompts.
+## Choose a version
+
+| | Browser demo | AI studio |
+| --- | --- | --- |
+| Where | [GitHub Pages](https://sidatabrar01-code.github.io/CreateFlow-AI/) | [Cloudflare Worker source](worker.mjs) |
+| Access | Public, no API key | Password protected, requires a server-side fal key |
+| Features | Sample photos, landscape previews, silent WebM exports | Text-to-image, reference editing, comparison, regeneration and downloads |
+
+The screenshots show the AI studio. The public demo runs entirely in the browser. Both versions save gallery history in IndexedDB on the current device.
+
+## How the AI studio works
+
+1. The [studio interface](public/studio.js) sends the prompt and selected model to the Worker. For edits, it resizes the reference in the browser before uploading it.
+2. The [Worker](worker.mjs) checks the reviewer login, request origin, input and model. A Durable Object tracks the shared daily limit of 10 attempts and a 15-second cooldown.
+3. The server calls an approved endpoint directly through `@fal-ai/client`. The app uses explicit model selection. It does not use automatic fal Agent routing.
+4. The browser stores the result with its prompt. **Edit last image** reuses the latest image in the chat. **Compare** shows the saved reference alongside the new result.
+
+| Task | Available models |
+| --- | --- |
+| Generate | FLUX Schnell, FLUX Dev, Nano Banana 2.1, GPT Image 2 |
+| Edit | Nano Banana 2.1 Edit, GPT Image 2 Edit |
+
+## Run the tests without a key
+
+From the repository root with Node.js 24 and npm installed, run
 
 ```sh
-npx wrangler login
-npx wrangler whoami
-npx wrangler deploy --dry-run
-npx wrangler deploy
-npx wrangler secret put REVIEW_PASSWORD
-npx wrangler secret put FAL_KEY
+npm ci
+npm test
 ```
 
-The Worker stays locked until review access is configured. Never put secret values in the public directory, screenshots or command arguments.
+The [tests](test.mjs) simulate fal responses and check model restrictions, login protection, inline image handling and error reporting. They use no inference credits. For local setup and deployment, see the [studio guide](SETUP.md).
 
-## Review flow
+## Design trade-offs
 
-1. Select FLUX Schnell. Try “Black ceramic perfume bottle on dark slate, golden rim light, soft studio shadows.” Generate once.
-2. Wait 15 seconds. Select Edit last image and request “Change the cap to brushed silver. Preserve the bottle and lighting.” Apply edit once. This sends a reduced reference and instruction to fal.
-3. Open Compare and drag the slider. Open Gallery, reopen the chat and download a result.
-4. Alternatively use Reference to attach a JPEG, WebP or PNG up to 5 MB. Add detail is a local suggestion. Samples are labeled and local. Non-square generation uses center crops.
+- Rewriting the prompt alone changed the shape of a building in an early test. Passing the prior image as a reference improved consistency. Exact text and geometry can still change.
+- Browser storage keeps the prototype simple. Clearing site data removes saved chats. Download any results you want to keep.
+- The daily limit counts requests. Model prices vary, so this is not a spending cap.
 
-## Implementation and limits
+## Next improvements
 
-The Worker authenticates page and API access with HTTP Basic over HTTPS. Authenticated users share one 10-attempt daily cap resetting at midnight UTC and a 15-second cooldown. Failed requests can consume a slot. This cap does not guarantee a dollar budget. Model prices differ. Monitor available credit. The SDK transport allows one generation request per operation. A failed download can follow successful paid inference. Check history before retrying.
-
-The server uses @fal-ai/client and direct client.run calls. It does not use automatic fal Agent routing. Exact model selection is enforced on the server. The generation choices are fal-ai/flux/schnell, fal-ai/flux/dev, google/nano-banana-2.1 and openai/gpt-image-2. Editing uses google/nano-banana-2.1/edit or openai/gpt-image-2/edit. GPT Image uses low quality to conserve credit. No video endpoints. The Worker requests inline images with sync_mode. Inline outputs are unavailable in fal history. Save important results locally. A fallback accepts fal.media image URLs. The app stores chat history in IndexedDB on the current device. Deleting one image does not erase reference copies in later edits.
-
+Add individual accounts with separate quotas, show remaining attempts in the composer, and support exporting a chat with its prompts and images.
